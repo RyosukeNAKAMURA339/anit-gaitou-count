@@ -185,7 +185,6 @@ function renderGuest(){
     body = `<div class="card"><p class="q">${esc(state.question_text)}</p></div>
       <div class="zone">
         <div class="stage3d"><span class="tilt"><button class="push ${myVote ? "down" : ""}" id="vote" aria-label="該当する" aria-pressed="${myVote}"><span class="cap"></span></button></span></div>
-        <p class="hint">当てはまる人だけ押してください<br>もう一度押すと取り消せます</p>
       </div>`;
   } else {
     body = `<div class="card"><p class="q">${esc(state.question_text)}</p></div>
