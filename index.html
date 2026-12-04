@@ -41,25 +41,26 @@ main{width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px}
 .wait .q{font-size:20px;margin-bottom:8px}
 .zone{display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 0 8px}
 .hint{font-size:14px;line-height:20px;color:var(--muted);margin:0;text-align:center}
-/* 物理ボタン：押した状態でも色と文字は変えず、沈み込みだけで示す */
-.push{--d:16px;position:relative;width:min(64vw,232px);aspect-ratio:1;border:0;padding:0;border-radius:50%;
+/* 物理ボタン：押した状態でも色と文字は変えず、沈み込みだけで示す。
+   台ごと奥に24°倒して斜め前から見た角度にし、光は左上手前から */
+.zone .stage3d{perspective:1600px;perspective-origin:50% 0;padding:8px 0 4px}
+.tilt{display:inline-grid;place-items:center;padding:14px;border-radius:50%;transform:rotateX(24deg);transform-style:preserve-3d;
+  background:linear-gradient(160deg,#f7e9cf,#e8d2ad);
+  box-shadow:inset 3px 5px 8px rgba(38,28,23,.22),inset -1px -2px 0 rgba(255,255,255,.65),0 0 0 1px rgba(38,28,23,.12),4px 10px 18px rgba(38,28,23,.12)}
+.push{--h:26px;position:relative;width:min(60vw,220px);aspect-ratio:1;border:0;padding:0;border-radius:50%;
   background:#7e2b10;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
-  box-shadow:0 0 0 12px var(--raised),0 0 0 13px var(--line),0 20px 28px 12px rgba(38,28,23,.14);
-  transition:box-shadow 220ms var(--ease)}
-.push .cap{position:absolute;inset:0;border-radius:50%;
-  background:linear-gradient(180deg,#c24a20,#b33e18 60%,#a83a16);
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -6px 12px rgba(0,0,0,.14);
-  transform:translateY(calc(var(--d) * -1));
+  transform-style:preserve-3d;box-shadow:5px 9px 12px rgba(38,28,23,.32);transition:box-shadow 220ms var(--ease)}
+.push .cap{position:absolute;inset:0;border-radius:50%;transform:translateZ(var(--h));
+  background:linear-gradient(150deg,#c24a20,#b33e18 55%,#a33814);
+  box-shadow:inset 2px 3px 0 rgba(255,255,255,.22),inset -3px -5px 10px rgba(0,0,0,.14);
   transition:transform 220ms var(--ease),box-shadow 220ms var(--ease)}
-.push:active .cap{transform:translateY(-1px)}
-.push.down{box-shadow:0 0 0 12px var(--raised),0 0 0 13px var(--line),0 8px 12px 12px rgba(38,28,23,.1)}
-.push.down .cap{transform:translateY(-4px);
-  box-shadow:inset 0 3px 8px rgba(0,0,0,.22),inset 0 -2px 0 rgba(255,255,255,.08)}
-.push.down:active .cap{transform:translateY(-1px)}
+.push:active .cap,.push.down:active .cap{transform:translateZ(1px)}
+.push.down{box-shadow:2px 3px 5px rgba(38,28,23,.25)}
+.push.down .cap{transform:translateZ(3px);box-shadow:inset 3px 5px 9px rgba(0,0,0,.24),inset -1px -1px 0 rgba(255,255,255,.1)}
 .push.sink .cap{animation:sink 300ms var(--ease)}
 .push.rise .cap{animation:rise 360ms var(--ease)}
-@keyframes sink{0%{transform:translateY(-16px)}45%{transform:translateY(0) scale(.985)}100%{transform:translateY(-4px)}}
-@keyframes rise{0%{transform:translateY(-4px)}30%{transform:translateY(0) scale(.985)}100%{transform:translateY(-16px)}}
+@keyframes sink{0%{transform:translateZ(26px)}45%{transform:translateZ(0) scale(.985)}100%{transform:translateZ(3px)}}
+@keyframes rise{0%{transform:translateZ(3px)}30%{transform:translateZ(0) scale(.985)}100%{transform:translateZ(26px)}}
 .push:focus-visible{outline:2px solid var(--focus);outline-offset:18px}
 .result{text-align:center;padding:32px 24px}
 .result .n{font:600 clamp(96px,30vw,168px)/1 var(--fd);color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
@@ -183,7 +184,7 @@ function renderGuest(){
   } else if (state.status === "open") {
     body = `<div class="card"><p class="q">${esc(state.question_text)}</p></div>
       <div class="zone">
-        <button class="push ${myVote ? "down" : ""}" id="vote" aria-label="該当する" aria-pressed="${myVote}"><span class="cap"></span></button>
+        <div class="stage3d"><span class="tilt"><button class="push ${myVote ? "down" : ""}" id="vote" aria-label="該当する" aria-pressed="${myVote}"><span class="cap"></span></button></span></div>
         <p class="hint">当てはまる人だけ押してください<br>もう一度押すと取り消せます</p>
       </div>`;
   } else {
