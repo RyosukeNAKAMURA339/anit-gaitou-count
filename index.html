@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>該当者カウント</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +14,7 @@
    主役：集計後の「◯人」だけ。ほかは静かに
    印：リアルタイム接続を示す小さな点 */
 :root{
+  color-scheme:light;
   --bg:#f9ecd3; --card:#fffbf3; --raised:#f3e3c6; --ink:#261c17; --sub:#4f3d30; --muted:#6e5a4a;
   --line:rgba(38,28,23,.1); --accent:#b33e18; --accent-ink:#ffffff;
   --on:#146d6f; --on-bg:#dcefec; --focus:#0e5557;
@@ -20,11 +22,6 @@
   --fb:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#1a1411; --card:#251e1a; --raised:#2f2621; --ink:#f7ebdd; --sub:#ddccbb; --muted:#b3a08e;
-  --line:rgba(247,235,221,.1); --accent:#ff8a5c; --accent-ink:#261c17;
-  --on:#5cc8c8; --on-bg:#163232; --focus:#7fdada;
-}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--fb);
@@ -196,6 +193,16 @@ async function hostReveal(){
   await fetchState();
 }
 
+async function hostReset(){
+  if (busy) return;
+  if (!confirm("質問と回答を消して、待機中に戻しますか？")) return;
+  busy = true; errMsg = ""; render();
+  const { error } = await sb.rpc("count_host_reset", { p_key: hostKey });
+  busy = false;
+  if (error) errMsg = "リセットできませんでした：" + error.message;
+  await fetchState();
+}
+
 function renderHost(){
   const guestUrl = location.origin + location.pathname;
   const st = state?.status || "idle";
@@ -221,6 +228,7 @@ function renderHost(){
       </div>
       <p class="muted" style="margin-top:8px">出すと前の質問の回答は消え、全員の画面が切り替わります</p>
     </div>
+    ${st !== "idle" ? `<button class="btn" id="reset" ${busy ? "disabled" : ""}>リセットして待機中に戻す</button>` : ""}
     ${errMsg ? `<p class="err">${esc(errMsg)}</p>` : ""}
     <div class="card">
       <p class="label">ゲスト用URL</p>
@@ -234,6 +242,7 @@ function renderHost(){
   if (hadFocus) { t.focus(); t.setSelectionRange(caret, caret); }
   document.getElementById("ask").addEventListener("click", hostAsk);
   document.getElementById("reveal")?.addEventListener("click", hostReveal);
+  document.getElementById("reset")?.addEventListener("click", hostReset);
   document.getElementById("copy").addEventListener("click", async e => {
     try { await navigator.clipboard.writeText(guestUrl); e.target.textContent = "コピーしました"; }
     catch(_) { e.target.textContent = "長押しでコピーしてください"; }
