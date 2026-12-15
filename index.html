@@ -80,12 +80,12 @@ main{width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px}
 /* ゲスト：ボタンを並べる。質問はシートで見る */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px;justify-items:center;padding:8px 0}
 .grid2>:last-child:nth-child(odd){grid-column:1/-1}
-.grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
 .grid3>:last-child:nth-child(odd){grid-column:auto}
 .grid3>:last-child:nth-child(3n+1){grid-column:1/-1}
 .grid3>:nth-last-child(2):nth-child(3n+1){grid-column:1/2}
 .grid2.grid3 .tilt{padding:10px}
-.grid2.grid3 .push{--w:min(23vw,100px);--h:22px}
+.grid2.grid3 .push{--w:min(21vw,88px);--h:20px}
 .grid2 .stage3d{perspective:1400px;perspective-origin:50% 0}
 .grid2 .tilt{padding:12px}
 .grid2 .push{--w:min(34vw,148px);--h:28px;box-shadow:4px 8px 10px rgba(38,28,23,.3)}
