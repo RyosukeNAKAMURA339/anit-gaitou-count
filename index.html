@@ -47,11 +47,12 @@ main{width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px}
 .tilt{display:inline-grid;place-items:center;padding:14px;border-radius:50%;transform:rotateX(24deg);transform-style:preserve-3d;
   background:linear-gradient(160deg,#f7e9cf,#e8d2ad);
   box-shadow:inset 3px 5px 8px rgba(38,28,23,.22),inset -1px -2px 0 rgba(255,255,255,.65),0 0 0 1px rgba(38,28,23,.12),4px 10px 18px rgba(38,28,23,.12)}
-.push{--h:40px;position:relative;width:min(60vw,220px);aspect-ratio:1;border:0;padding:0;border-radius:50%;
-  background:#7e2b10;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+.push{--h:40px;--w:min(60vw,220px);--c:#b33e18;position:relative;width:var(--w);aspect-ratio:1;border:0;padding:0;border-radius:50%;
+  background:color-mix(in srgb,var(--c) 62%,#000);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
   transform-style:preserve-3d;box-shadow:5px 9px 12px rgba(38,28,23,.32);transition:box-shadow 220ms var(--ease)}
 .push .cap{position:absolute;inset:0;border-radius:50%;transform:translateZ(var(--h));
-  background:linear-gradient(150deg,#c24a20,#b33e18 55%,#a33814);
+  display:grid;place-items:center;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 90%,#000));
   box-shadow:inset 2px 3px 0 rgba(255,255,255,.22),inset -3px -5px 10px rgba(0,0,0,.14);
   transition:transform 220ms var(--ease),box-shadow 220ms var(--ease)}
 .push:active .cap,.push.down:active .cap{transform:translateZ(1px)}
@@ -59,9 +60,48 @@ main{width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px}
 .push.down .cap{transform:translateZ(3px);box-shadow:inset 3px 5px 9px rgba(0,0,0,.24),inset -1px -1px 0 rgba(255,255,255,.1)}
 .push.sink .cap{animation:sink 300ms var(--ease)}
 .push.rise .cap{animation:rise 360ms var(--ease)}
-@keyframes sink{0%{transform:translateZ(40px)}45%{transform:translateZ(0) scale(.985)}100%{transform:translateZ(3px)}}
-@keyframes rise{0%{transform:translateZ(3px)}30%{transform:translateZ(0) scale(.985)}100%{transform:translateZ(40px)}}
-.push:focus-visible{outline:2px solid var(--focus);outline-offset:18px}
+@keyframes sink{0%{transform:translateZ(var(--h))}45%{transform:translateZ(0) scale(.985)}100%{transform:translateZ(3px)}}
+@keyframes rise{0%{transform:translateZ(3px)}30%{transform:translateZ(0) scale(.985)}100%{transform:translateZ(var(--h))}}
+/* 天面に薄く質問番号。押しても変わらない */
+.push .num{font:600 calc(var(--w) * .46)/1 var(--fd);color:rgba(255,255,255,.2);font-variant-numeric:tabular-nums;
+  text-shadow:-1px -1px 0 rgba(0,0,0,.08);pointer-events:none;user-select:none}
+/* 複数質問：1問ずつ横並びの行 */
+.list{display:flex;flex-direction:column;gap:12px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 16px 16px 20px}
+.item .q{font-size:clamp(17px,4.6vw,20px)}
+.qhead{display:flex;gap:12px;align-items:flex-start}
+.badge{flex:none;width:28px;height:28px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;
+  font:600 15px/1 var(--fd);font-variant-numeric:tabular-nums;margin-top:2px}
+.item .stage3d{perspective:1200px;perspective-origin:50% 0}
+.item .tilt{padding:10px}
+.item .push{--w:104px;--h:22px;box-shadow:4px 7px 9px rgba(38,28,23,.3)}
+.cnt{font:600 clamp(40px,12vw,56px)/1 var(--fd);color:var(--c);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.cnt span{font-size:.4em;font-weight:500;color:var(--sub);margin-left:2px;letter-spacing:0}
+/* ゲスト：ボタンを並べる。質問はシートで見る */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px;justify-items:center;padding:8px 0}
+.grid2>:last-child:nth-child(odd){grid-column:1/-1}
+.grid2 .stage3d{perspective:1400px;perspective-origin:50% 0}
+.grid2 .tilt{padding:12px}
+.grid2 .push{--w:min(34vw,148px);--h:28px;box-shadow:4px 8px 10px rgba(38,28,23,.3)}
+.qbar{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px 12px 20px;border-radius:16px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px/1.4 var(--fd);cursor:pointer;text-align:left;
+  transition:background-color 160ms var(--ease)}
+.qbar:active{background:var(--raised)}
+.qbar .dots{display:flex;gap:4px;margin-left:auto}
+.qbar .dots i{width:10px;height:10px;border-radius:5px;background:var(--c)}
+.qbar svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sheet-bg{position:fixed;inset:0;background:rgba(38,28,23,.36);z-index:10;animation:fade 200ms var(--ease)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;margin:0 auto;max-width:560px;max-height:82vh;overflow:auto;
+  background:var(--card);border-radius:20px 20px 0 0;padding:24px 20px max(24px,env(safe-area-inset-bottom));
+  box-shadow:0 -8px 24px rgba(38,28,23,.12);animation:up 300ms var(--ease)}
+.sheet h2{font:600 18px/1.4 var(--fd);margin:0 0 16px}
+.sheet .qlist{gap:16px}
+.sheet .btn{margin-top:24px}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.qlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.qlist li{display:flex;gap:12px;align-items:flex-start;font:500 17px/1.5 var(--fd)}
+.push:focus-visible{outline:2px solid var(--focus);outline-offset:14px}
 .result{text-align:center;padding:32px 24px}
 .result .n{font:600 clamp(96px,30vw,168px)/1 var(--fd);color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .result .n span{font-size:.3em;font-weight:500;color:var(--sub);letter-spacing:0;margin-left:4px}
@@ -102,6 +142,9 @@ const isHost = params.get("mode") === "host";
 const hostKey = params.get("key") || "";
 const app = document.getElementById("app");
 
+const COLORS = ["#b33e18","#146d6f","#93611a","#2f4f7f","#5d7a2a","#8f2f55","#6b4a2e","#4a5a63"];
+const col = i => COLORS[i % COLORS.length];
+const qs = () => Array.isArray(state?.questions) ? state.questions : (state?.question_text ? [state.question_text] : []);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function getVoterId(){
@@ -117,7 +160,8 @@ function getVoterId(){
 const voterId = getVoterId();
 
 let state = null;      // count_state の行
-let myVote = false;    // 自分が押しているか
+let sheetOpen = false;
+let myVotes = new Set(); // 自分が押している質問の番号（0始まり）
 let busy = false;
 let lastQid = null;
 let errMsg = "";
@@ -139,73 +183,101 @@ async function applyState(row){
   const qChanged = row.question_id !== lastQid;
   state = row; lastQid = row.question_id;
   if (!isHost && qChanged) {
-    myVote = false;
+    myVotes = new Set();
     if (row.question_id) {
-      const { data } = await sb.rpc("count_my_vote", { p_voter: voterId });
-      myVote = !!data;
+      const { data } = await sb.rpc("count_my_votes", { p_voter: voterId });
+      myVotes = new Set(data || []);
     }
   }
   render();
 }
 
 // ===== ゲスト =====
-function paintVote(animate){
-  const b = document.getElementById("vote");
+function paintVote(i, animate){
+  const b = document.querySelector(`.push[data-i="${i}"]`);
   if (!b) return;
-  b.classList.toggle("down", myVote);
-  b.setAttribute("aria-pressed", myVote ? "true" : "false");
+  const on = myVotes.has(i);
+  b.classList.toggle("down", on);
+  b.setAttribute("aria-pressed", on ? "true" : "false");
   if (animate) {
     b.classList.remove("sink", "rise"); void b.offsetWidth;
-    b.classList.add(myVote ? "sink" : "rise");
+    b.classList.add(on ? "sink" : "rise");
   }
 }
 
-async function toggleVote(){
-  if (busy || !state || state.status !== "open") return;
-  busy = true;
-  const want = !myVote, qid = state.question_id;
-  myVote = want; paintVote(true); // 先に見た目を変える
+const pending = new Set();
+async function toggleVote(i){
+  if (pending.has(i) || !state || state.status !== "open") return;
+  pending.add(i);
+  const want = !myVotes.has(i), qid = state.question_id;
+  want ? myVotes.add(i) : myVotes.delete(i); paintVote(i, true); // 先に見た目を変える
   try { navigator.vibrate && navigator.vibrate(12); } catch(e){}
   const fn = want ? "count_cast_vote" : "count_cancel_vote";
-  const { data, error } = await sb.rpc(fn, { p_voter: voterId, p_question: qid });
-  busy = false;
+  const { data, error } = await sb.rpc(fn, { p_voter: voterId, p_question: qid, p_index: i });
+  pending.delete(i);
   if (error || data === false) {
-    myVote = !want; paintVote(true); // 元に戻す
+    want ? myVotes.delete(i) : myVotes.add(i); paintVote(i, true); // 元に戻す
     await fetchState();
   }
 }
 
+const pushBtn = i => `<span class="tilt"><button class="push ${myVotes.has(i) ? "down" : ""}" data-i="${i}" style="--c:${col(i)}"
+  aria-label="${i + 1}番に該当する" aria-pressed="${myVotes.has(i)}"><span class="cap"><span class="num">${i + 1}</span></span></button></span>`;
+const badge = i => `<span class="badge" style="--c:${col(i)}">${i + 1}</span>`;
+const countOf = i => (state.revealed_counts || [])[i] ?? (i === 0 ? state.revealed_count : 0) ?? 0;
+
 function renderGuest(){
   const head = `<p class="brand">逆パーセントバルーン</p><div class="tag"><span class="dot" id="dot"></span><span id="conn"></span></div>`;
+  const list = qs();
   let body;
   if (!state || state.status === "idle" || !state.question_id) {
     body = `<div class="card wait"><p class="q">質問を待っています</p>
             <p class="muted">ホストが質問を出すと、ここに表示されます</p></div>`;
+  } else if (state.status === "open" && list.length === 1) {
+    body = `<div class="card"><p class="q">${esc(list[0])}</p></div>
+      <div class="zone"><div class="stage3d">${pushBtn(0)}</div></div>`;
   } else if (state.status === "open") {
-    body = `<div class="card"><p class="q">${esc(state.question_text)}</p></div>
-      <div class="zone">
-        <div class="stage3d"><span class="tilt"><button class="push ${myVote ? "down" : ""}" id="vote" aria-label="該当する" aria-pressed="${myVote}"><span class="cap"></span></button></span></div>
-      </div>`;
-  } else {
-    body = `<div class="card"><p class="q">${esc(state.question_text)}</p></div>
+    body = `<button class="qbar" id="openq" aria-haspopup="dialog">質問を見る
+        <span class="dots">${list.map((_, i) => `<i style="--c:${col(i)}"></i>`).join("")}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="grid2">${list.map((_, i) => `<div class="stage3d">${pushBtn(i)}</div>`).join("")}</div>
+      ${sheetOpen ? `<div class="sheet-bg" id="closeq"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="質問">
+          <h2>質問（${list.length}問）</h2>
+          <ol class="qlist">${list.map((q, i) => `<li>${badge(i)}<span>${esc(q)}</span></li>`).join("")}</ol>
+          <button class="btn primary" id="closeq2">閉じる</button>
+        </div>` : ""}`;
+  } else if (list.length === 1) {
+    body = `<div class="card"><p class="q">${esc(list[0])}</p></div>
       <div class="card result">
-        <div class="n">${esc(state.revealed_count)}<span>人</span></div>
+        <div class="n">${esc(countOf(0))}<span>人</span></div>
         <p class="muted">締め切りました</p>
       </div>`;
+  } else {
+    body = `<p class="muted">締め切りました</p><div class="list">${list.map((q, i) => `<div class="card item" style="--c:${col(i)}">
+        <div class="qhead">${badge(i)}<p class="q">${esc(q)}</p></div>
+        <div class="cnt">${esc(countOf(i))}<span>人</span></div></div>`).join("")}</div>`;
   }
+  if (state?.status !== "open" || qs().length < 2) sheetOpen = false;
   app.innerHTML = head + body;
-  const b = document.getElementById("vote");
-  if (b) b.addEventListener("click", toggleVote);
-  b?.addEventListener("animationend", () => b.classList.remove("sink","rise"));
+  document.getElementById("openq")?.addEventListener("click", () => { sheetOpen = true; render(); });
+  ["closeq", "closeq2"].forEach(id => document.getElementById(id)?.addEventListener("click", () => { sheetOpen = false; render(); }));
+  app.querySelectorAll(".push").forEach(b => {
+    const i = Number(b.dataset.i);
+    b.addEventListener("click", () => toggleVote(i));
+    b.addEventListener("animationend", () => b.classList.remove("sink", "rise"));
+  });
 }
 
 // ===== ホスト =====
 let draft = "";
+const draftLines = () => draft.split(/\r?\n/).map(t => t.trim()).filter(Boolean);
 async function hostAsk(){
-  const text = draft.trim();
-  if (!text || busy) return;
+  const lines = draftLines();
+  if (!lines.length || busy) return;
+  if (lines.length > 8) { errMsg = "質問は8問までです"; render(); return; }
   busy = true; errMsg = ""; render();
-  const { error } = await sb.rpc("count_host_set_question", { p_key: hostKey, p_text: text });
+  const { error } = await sb.rpc("count_host_set_questions", { p_key: hostKey, p_texts: lines });
   busy = false;
   if (error) errMsg = "質問を出せませんでした：" + error.message;
   else draft = "";
@@ -233,27 +305,31 @@ async function hostReset(){
 function renderHost(){
   const guestUrl = location.origin + location.pathname;
   const st = state?.status || "idle";
-  const label = { idle:"質問なし", open:"受付中", revealed:"締め切り（集計済み）" }[st];
+  const label = { idle:"質問なし", open:`受付中 ・ ${qs().length}問`, revealed:"締め切り（集計済み）" }[st];
   const ta = document.getElementById("draft");
   const hadFocus = ta && document.activeElement === ta;
   const caret = ta ? ta.selectionStart : 0;
 
   app.innerHTML = `
     <p class="brand">逆パーセントバルーン</p><div class="tag"><span class="dot" id="dot"></span><span id="conn"></span></div>
-    <div class="card">
+    ${st === "revealed" ? `<p class="muted">${label}</p>` : `<div class="card">
       <p class="label">現在の質問 ・ ${label}</p>
-      ${state?.question_id ? `<p class="q">${esc(state.question_text)}</p>` : `<p class="muted">まだ質問を出していません</p>`}
+      ${state?.question_id && st === "open" ? `<ol class="qlist">${qs().map((q, i) => `<li>${badge(i)}<span>${esc(q)}</span></li>`).join("")}</ol>` : ""}
+      ${!state?.question_id ? `<p class="muted">まだ質問を出していません</p>` : ""}
       ${st === "open" ? `<p class="muted" style="margin-top:8px">受付中の人数は表示しません</p>` : ""}
-    </div>
-    ${st === "revealed" ? `<div class="card result"><div class="n">${esc(state.revealed_count)}<span>人</span></div><p class="muted">該当した人数</p></div>` : ""}
+    </div>`}
+    ${st === "revealed" ? `<div class="list">${qs().map((q, i) => `<div class="card item" style="--c:${col(i)}">
+        <div class="qhead">${badge(i)}<p class="q">${esc(q)}</p></div>
+        <div class="cnt">${esc(countOf(i))}<span>人</span></div></div>`).join("")}</div>` : ""}
     ${st === "open" ? `<button class="btn accent" id="reveal" ${busy ? "disabled" : ""}>集計して締め切る</button>` : ""}
     <div class="card">
       <p class="label">${st === "idle" ? "質問を出す" : "次の質問を出す"}</p>
-      <textarea id="draft" maxlength="300" placeholder="例：今朝、朝ごはんを食べた人"></textarea>
+      <textarea id="draft" rows="4" placeholder="1行に1問（最大8問）&#10;例：今朝、朝ごはんを食べた人&#10;電車で来た人"></textarea>
+      <p class="muted" id="lines" style="margin-top:4px"></p>
       <div class="row">
-        <button class="btn primary" id="ask" ${busy ? "disabled" : ""}>この質問を出す</button>
+        <button class="btn primary" id="ask" ${busy ? "disabled" : ""}>まとめて出す</button>
       </div>
-      <p class="muted" style="margin-top:8px">出すと前の質問の回答は消え、全員の画面が切り替わります</p>
+      <p class="muted" style="margin-top:8px">出すと前の質問と回答は消え、全員の画面が切り替わります</p>
     </div>
     ${st !== "idle" ? `<button class="btn" id="reset" ${busy ? "disabled" : ""}>リセットして待機中に戻す</button>` : ""}
     ${errMsg ? `<p class="err">${esc(errMsg)}</p>` : ""}
@@ -265,7 +341,9 @@ function renderHost(){
 
   const t = document.getElementById("draft");
   t.value = draft;
-  t.addEventListener("input", e => { draft = e.target.value; });
+  const showLines = () => { const n = draftLines().length; document.getElementById("lines").textContent = n ? `${n}問${n > 8 ? "（8問までです）" : ""}` : ""; };
+  t.addEventListener("input", e => { draft = e.target.value; showLines(); });
+  showLines();
   if (hadFocus) { t.focus(); t.setSelectionRange(caret, caret); }
   document.getElementById("ask").addEventListener("click", hostAsk);
   document.getElementById("reveal")?.addEventListener("click", hostReveal);
